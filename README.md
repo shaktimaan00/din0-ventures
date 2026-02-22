@@ -83,10 +83,16 @@ The service will be available at `http://localhost:8080`.
 
 ## API Documentation
 
-### Base URL
-```
-http://localhost:8080/api/v1
-```
+### Base URLs
+
+All examples below can be tested against either environment:
+
+| Environment | Base URL |
+|-------------|----------|
+| **🌐 Production** | `https://wallet-api-production-28f7.up.railway.app` |
+| **💻 Local** | `http://localhost:8080` |
+
+> **💡 Tip:** You can test the production API immediately without any local setup! Just use the production URL in the curl commands below.
 
 ### Authentication
 All transaction endpoints require an `Idempotency-Key` header for safe retries.
@@ -98,6 +104,12 @@ All transaction endpoints require an `Idempotency-Key` header for safe retries.
 ##### GET /health (Liveness Probe)
 Returns 200 if the service is running.
 
+**Production:**
+```bash
+curl -X GET https://wallet-api-production-28f7.up.railway.app/health
+```
+
+**Local:**
 ```bash
 curl -X GET http://localhost:8080/health
 ```
@@ -110,6 +122,12 @@ Response:
 ##### GET /ready (Readiness Probe)
 Returns 200 if the service can handle requests (database connected).
 
+**Production:**
+```bash
+curl -X GET https://wallet-api-production-28f7.up.railway.app/ready
+```
+
+**Local:**
 ```bash
 curl -X GET http://localhost:8080/ready
 ```
@@ -129,6 +147,20 @@ Response (unhealthy - 503):
 #### Account Management
 
 ##### POST /api/v1/accounts - Create Account
+
+**Production:**
+```bash
+curl -X POST https://wallet-api-production-28f7.up.railway.app/api/v1/accounts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "user_12345",
+    "name": "John Doe",
+    "account_type": "USER",
+    "metadata": {"email": "john@example.com"}
+  }'
+```
+
+**Local:**
 ```bash
 curl -X POST http://localhost:8080/api/v1/accounts \
   -H "Content-Type: application/json" \
@@ -154,36 +186,59 @@ Response (201 Created):
 ```
 
 ##### GET /api/v1/accounts/:id - Get Account
+
+> **Try it now!** Use Alice's pre-seeded account: `c0000000-0000-0000-0000-000000000001`
+
+**Production:**
 ```bash
-curl -X GET http://localhost:8080/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000
+curl -X GET https://wallet-api-production-28f7.up.railway.app/api/v1/accounts/c0000000-0000-0000-0000-000000000001
+```
+
+**Local:**
+```bash
+curl -X GET http://localhost:8080/api/v1/accounts/c0000000-0000-0000-0000-000000000001
 ```
 
 ##### GET /api/v1/accounts/:id/balances - Get All Balances
+
+**Production:**
 ```bash
-curl -X GET http://localhost:8080/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/balances
+curl -X GET https://wallet-api-production-28f7.up.railway.app/api/v1/accounts/c0000000-0000-0000-0000-000000000001/balances
+```
+
+**Local:**
+```bash
+curl -X GET http://localhost:8080/api/v1/accounts/c0000000-0000-0000-0000-000000000001/balances
 ```
 
 Response:
 ```json
 {
-  "account_id": "550e8400-e29b-41d4-a716-446655440000",
+  "account_id": "c0000000-0000-0000-0000-000000000001",
   "balances": [
     {"asset_type": "GOLD_COINS", "available_balance": "1000.00"},
     {"asset_type": "DIAMONDS", "available_balance": "50.00"},
-    {"asset_type": "LOYALTY_POINTS", "available_balance": "2500.00"}
+    {"asset_type": "LOYALTY_POINTS", "available_balance": "500.00"}
   ]
 }
 ```
 
 ##### GET /api/v1/accounts/:id/balances/:asset - Get Specific Balance
+
+**Production:**
 ```bash
-curl -X GET http://localhost:8080/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/balances/GOLD_COINS
+curl -X GET https://wallet-api-production-28f7.up.railway.app/api/v1/accounts/c0000000-0000-0000-0000-000000000001/balances/GOLD_COINS
+```
+
+**Local:**
+```bash
+curl -X GET http://localhost:8080/api/v1/accounts/c0000000-0000-0000-0000-000000000001/balances/GOLD_COINS
 ```
 
 Response:
 ```json
 {
-  "account_id": "550e8400-e29b-41d4-a716-446655440000",
+  "account_id": "c0000000-0000-0000-0000-000000000001",
   "asset_type": "GOLD_COINS",
   "available_balance": "1000.00"
 }
@@ -195,15 +250,33 @@ Response:
 
 All transaction endpoints require the `Idempotency-Key` header.
 
+> **Pre-seeded Test Accounts:**
+> - Alice: `c0000000-0000-0000-0000-000000000001`
+> - Bob: `c0000000-0000-0000-0000-000000000002`
+
 ##### POST /api/v1/transactions/topup - Credit Top-up
 Transfers credits from Treasury to a user account.
 
+**Production:**
+```bash
+curl -X POST https://wallet-api-production-28f7.up.railway.app/api/v1/transactions/topup \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: topup-$(date +%s)" \
+  -d '{
+    "account_id": "c0000000-0000-0000-0000-000000000001",
+    "asset_type": "GOLD_COINS",
+    "amount": "100.00",
+    "reference": "purchase_order_123"
+  }'
+```
+
+**Local:**
 ```bash
 curl -X POST http://localhost:8080/api/v1/transactions/topup \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: txn_$(uuidgen)" \
+  -H "Idempotency-Key: topup-$(date +%s)" \
   -d '{
-    "account_id": "550e8400-e29b-41d4-a716-446655440000",
+    "account_id": "c0000000-0000-0000-0000-000000000001",
     "asset_type": "GOLD_COINS",
     "amount": "100.00",
     "reference": "purchase_order_123"
@@ -216,7 +289,7 @@ Response (201 Created):
   "id": "660e8400-e29b-41d4-a716-446655440001",
   "type": "TOP_UP",
   "status": "COMPLETED",
-  "account_id": "550e8400-e29b-41d4-a716-446655440000",
+  "account_id": "c0000000-0000-0000-0000-000000000001",
   "asset_type": "GOLD_COINS",
   "amount": "100.00",
   "balance_after": "1100.00",
@@ -228,12 +301,26 @@ Response (201 Created):
 ##### POST /api/v1/transactions/bonus - Issue Bonus
 Transfers credits from Revenue account to a user account.
 
+**Production:**
+```bash
+curl -X POST https://wallet-api-production-28f7.up.railway.app/api/v1/transactions/bonus \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: bonus-$(date +%s)" \
+  -d '{
+    "account_id": "c0000000-0000-0000-0000-000000000001",
+    "asset_type": "LOYALTY_POINTS",
+    "amount": "500.00",
+    "reference": "welcome_bonus"
+  }'
+```
+
+**Local:**
 ```bash
 curl -X POST http://localhost:8080/api/v1/transactions/bonus \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: bonus_$(uuidgen)" \
+  -H "Idempotency-Key: bonus-$(date +%s)" \
   -d '{
-    "account_id": "550e8400-e29b-41d4-a716-446655440000",
+    "account_id": "c0000000-0000-0000-0000-000000000001",
     "asset_type": "LOYALTY_POINTS",
     "amount": "500.00",
     "reference": "welcome_bonus"
@@ -243,12 +330,26 @@ curl -X POST http://localhost:8080/api/v1/transactions/bonus \
 ##### POST /api/v1/transactions/spend - Spend Credits
 Transfers credits from user account to Revenue account.
 
+**Production:**
+```bash
+curl -X POST https://wallet-api-production-28f7.up.railway.app/api/v1/transactions/spend \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: spend-$(date +%s)" \
+  -d '{
+    "account_id": "c0000000-0000-0000-0000-000000000001",
+    "asset_type": "GOLD_COINS",
+    "amount": "50.00",
+    "reference": "game_purchase_456"
+  }'
+```
+
+**Local:**
 ```bash
 curl -X POST http://localhost:8080/api/v1/transactions/spend \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: spend_$(uuidgen)" \
+  -H "Idempotency-Key: spend-$(date +%s)" \
   -d '{
-    "account_id": "550e8400-e29b-41d4-a716-446655440000",
+    "account_id": "c0000000-0000-0000-0000-000000000001",
     "asset_type": "GOLD_COINS",
     "amount": "50.00",
     "reference": "game_purchase_456"
@@ -264,13 +365,27 @@ Response (insufficient funds - 402):
 ```
 
 ##### GET /api/v1/transactions/:id - Get Transaction
+
+**Production:**
 ```bash
-curl -X GET http://localhost:8080/api/v1/transactions/660e8400-e29b-41d4-a716-446655440001
+curl -X GET https://wallet-api-production-28f7.up.railway.app/api/v1/transactions/{transaction_id}
+```
+
+**Local:**
+```bash
+curl -X GET http://localhost:8080/api/v1/transactions/{transaction_id}
 ```
 
 ##### GET /api/v1/accounts/:id/transactions - List Account Transactions
+
+**Production:**
 ```bash
-curl -X GET "http://localhost:8080/api/v1/accounts/550e8400-e29b-41d4-a716-446655440000/transactions?limit=10&offset=0"
+curl -X GET "https://wallet-api-production-28f7.up.railway.app/api/v1/accounts/c0000000-0000-0000-0000-000000000001/transactions?limit=10&offset=0"
+```
+
+**Local:**
+```bash
+curl -X GET "http://localhost:8080/api/v1/accounts/c0000000-0000-0000-0000-000000000001/transactions?limit=10&offset=0"
 ```
 
 ---
@@ -278,6 +393,13 @@ curl -X GET "http://localhost:8080/api/v1/accounts/550e8400-e29b-41d4-a716-44665
 #### Asset Types
 
 ##### GET /api/v1/asset-types - List Asset Types
+
+**Production:**
+```bash
+curl -X GET https://wallet-api-production-28f7.up.railway.app/api/v1/asset-types
+```
+
+**Local:**
 ```bash
 curl -X GET http://localhost:8080/api/v1/asset-types
 ```
