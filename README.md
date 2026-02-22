@@ -2,6 +2,16 @@
 
 A high-performance, production-ready wallet service for tracking user balances of application-specific credits (Gold Coins, Diamonds, Loyalty Points) in a gaming platform or loyalty rewards system.
 
+## 🚀 Live Demo
+
+**Production URL:** https://wallet-api-production-28f7.up.railway.app
+
+| Endpoint | URL |
+|----------|-----|
+| Health Check | https://wallet-api-production-28f7.up.railway.app/health |
+| Readiness | https://wallet-api-production-28f7.up.railway.app/ready |
+| API Base | https://wallet-api-production-28f7.up.railway.app/api/v1 |
+
 ## Features
 
 - **Multi-Asset Support**: Track multiple asset types (Gold Coins, Diamonds, Loyalty Points)
@@ -51,8 +61,8 @@ A high-performance, production-ready wallet service for tracking user balances o
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/dinoventures/wallet-service.git
-cd wallet-service
+git clone https://github.com/shaktimaan00/din0-ventures.git
+cd din0-ventures
 
 # 2. Start the database
 make docker-up
@@ -452,13 +462,6 @@ The service handles SIGTERM and SIGINT signals:
 4. Exits cleanly
 
 ---
-
-## Documentation
-
-- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
-- [Task Breakdown](docs/TASK_BREAKDOWN.md)
-- [Coding Standards](docs/CODING_STANDARDS.md)
-- [Testing Report](docs/TESTING_REPORT.md)
 
 ## License
 
